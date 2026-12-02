@@ -145,10 +145,8 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 800; text-transform: up
 
 .why > div:last-child { grid-column: 2; justify-self: end; }
 
-/* It stands on the rule below the section. site.js swaps in a canvas that turns him to dust
-   where the cursor passes; the canvas reaches past the photo so the dust has room. */
+/* It stands on the rule below the section. */
 .portrait {
-  position: relative;
   grid-row: 1;
   grid-column: 1 / -1;
   justify-self: center;
@@ -156,10 +154,6 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 800; text-transform: up
   align-self: end;
   margin-bottom: calc(-1 * var(--pad-bottom));
 }
-
-.portrait.dust img { opacity: 0; }
-
-.portrait canvas { position: absolute; pointer-events: none; }
 
 .why .lead {
   font-size: clamp(1.05rem, 1.5vw, 1.25rem);
