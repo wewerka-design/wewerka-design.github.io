@@ -245,7 +245,7 @@ if (stage) {
   const wide = matchMedia("(min-width: 701px) and (prefers-reduced-motion: no-preference)");
   let cards = [];
   let on = false, seen = false, hover = false, focus = false, drag = null, running = false;
-  let ang = 0, vel = 0, goal = null, hold = 0, until = 0, last = 0, shown = "";
+  let ang = 0, vel = 0, goal = null, hold = 0, until = 0, last = 0;
 
   // 6a. Turn on and off: the ring needs room and motion; otherwise the plain quotes show.
   // The three quotes appear again after themselves, hidden from screen readers.
@@ -272,7 +272,6 @@ if (stage) {
       cards.slice(quotes.length).forEach((c) => c.remove());
       cards = [];
       ring.style.transform = "";
-      shown = "";
       stage.removeAttribute("tabindex");
       stage.removeAttribute("role");
       stage.removeAttribute("aria-label");
@@ -319,10 +318,7 @@ if (stage) {
     }
 
     const s = `translateZ(var(--zr)) rotateX(var(--tilt)) rotateY(${ang.toFixed(2)}deg)`;
-    if (s !== shown) {
-      shown = s;
-      ring.style.transform = s;
-    }
+    ring.style.transform = s;
 
     const busy = on && (drag || goal !== null || vel !== 0 || spin || now < hold);
     if (busy) requestAnimationFrame(tick);

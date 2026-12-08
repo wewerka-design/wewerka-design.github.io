@@ -318,23 +318,6 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 800; text-transform: up
 
 .quote strong { display: block; color: var(--ink); }
 
-
-/* The long quote: plain paragraphs, smaller and lighter, no big mark. */
-.quote.long { grid-column: 1 / -1; justify-self: center; max-width: 62ch; text-align: left; }
-
-.quote.long blockquote {
-  font-size: clamp(.95rem, 1.5vw, 1.1rem);
-  font-weight: 400;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
-.quote.long blockquote::before { content: none; }
-
-.quote.long p { margin: 0 0 .8em; }
-
-.quote.long p:last-child { margin: 0; }
-
 /* The ring (wider than 700px, motion allowed): site.js turns it on, and the quotes stand around
    the inside of a tilted cylinder, in CSS 3D, three quotes twice so the neighbours curve in at the
    sides. The ring's own box sits nearer than the cards, so only the cards take the pointer.
@@ -374,7 +357,7 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 800; text-transform: up
   pointer-events: none;
 }
 
-/* Every face is as tall as the tallest (Rusty's); the short quotes sit in the middle. */
+/* Every face is as tall as the tallest; the shorter quotes sit in the middle. */
 .ring-on .quote {
   grid-area: 1 / 1;
   justify-self: center;
@@ -389,10 +372,6 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 800; text-transform: up
 }
 
 .ring-on .quote blockquote { font-size: clamp(1.15rem, 3.2cqi, 1.5rem); }
-
-.ring-on .quote.long { max-width: none; }
-
-.ring-on .quote.long blockquote { font-size: clamp(.8rem, 2.1cqi, .92rem); line-height: 1.45; }
 
 .ring-on .quote figcaption { margin-top: 0; padding-top: 20px; }
 
