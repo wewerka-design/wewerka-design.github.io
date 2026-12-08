@@ -6,6 +6,7 @@
 //   3. Home page: the project wheel (parts 3a to 3e)
 //   4. Work page: one row per project
 //   5. Project page: header, gallery, previous and next
+//   6. Home page: the reviews, three quotes on a ring you can turn
 
 
 // 1. Projects
@@ -226,4 +227,190 @@ if (gallery && at >= 0) {
   document.getElementById("pager").innerHTML = `
     <a href="${link(prev)}">&larr; ${prev.title}</a>
     <a href="${link(next)}">${next.title} &rarr;</a>`;
+}
+
+
+// 6. Home page: the reviews, three quotes on a ring you can turn
+
+
+const reviews = document.querySelector(".reviews");
+const stage = reviews && reviews.querySelector(".quote-stage");
+if (stage) {
+  const ring = stage.querySelector(".quotes");
+  const quotes = [...ring.children];
+  const STEP = 60;      // degrees between neighbours: six faces round the ring
+  const DRIFT = 12;     // degrees a second while it drifts
+  const SPIN_FOR = 6000; // how long it drifts once it is in view, in ms
+  const K = 90;         // stiffness of the spring that settles a card in front
+  const wide = matchMedia("(min-width: 701px) and (prefers-reduced-motion: no-preference)");
+  let cards = [];
+  let on = false, seen = false, hover = false, focus = false, drag = null, running = false;
+  let ang = 0, vel = 0, goal = null, hold = 0, until = 0, last = 0, shown = "";
+
+  // 6a. Turn on and off: the ring needs room and motion; otherwise the plain quotes show.
+  // The three quotes appear again after themselves, hidden from screen readers.
+  const toggle = () => {
+    if (wide.matches === on) return;
+    on = wide.matches;
+    reviews.classList.toggle("ring-on", on);
+
+    if (on) {
+      const copies = quotes.map((q) => {
+        const c = q.cloneNode(true);
+        c.setAttribute("aria-hidden", "true");
+        return c;
+      });
+      cards = [...quotes, ...copies];
+      ring.append(...copies);
+      cards.forEach((c, i) => c.style.setProperty("--i", i));
+      stage.tabIndex = 0;
+      stage.setAttribute("role", "group");
+      stage.setAttribute("aria-label", "Client quotes, left and right arrow keys turn them");
+      if (seen) until = performance.now() + SPIN_FOR;
+      wake();
+    } else {
+      cards.slice(quotes.length).forEach((c) => c.remove());
+      cards = [];
+      ring.style.transform = "";
+      shown = "";
+      stage.removeAttribute("tabindex");
+      stage.removeAttribute("role");
+      stage.removeAttribute("aria-label");
+    }
+  };
+
+  // 6b. The loop: it runs only while something moves.
+  const wake = () => {
+    if (running || !on) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(tick);
+  };
+
+  function tick(t) {
+    const dt = Math.min((t - last) / 1000 || 0.016, 0.05);
+    const now = performance.now();
+    const spin = seen && !hover && !focus && now < until;
+    last = t;
+
+    if (!drag) {
+      if (goal !== null) {
+        // The spring pulls the ring to the card it is heading for.
+        vel += ((goal - ang) * K - vel * 2 * Math.sqrt(K)) * dt;
+        ang += vel * dt;
+        if (Math.abs(goal - ang) < 0.02 && Math.abs(vel) < 0.2) {
+          ang = goal;
+          vel = 0;
+          goal = null;
+        }
+      } else if (spin) {
+        vel += (DRIFT - vel) * Math.min(1, dt * 1.5);
+        ang += vel * dt;
+      } else if (now > hold) {
+        // Let go: coast, then settle on the card it is heading for.
+        vel *= Math.exp(-dt * 5);
+        ang += vel * dt;
+        const g = Math.round((ang + vel * 0.2) / STEP) * STEP;
+        if (Math.abs(vel) < 40) {
+          if (Math.abs(g - ang) > 0.02 || Math.abs(vel) > 0.2) goal = g;
+          else { ang = g; vel = 0; }
+        }
+      }
+    }
+
+    const s = `translateZ(var(--zr)) rotateX(var(--tilt)) rotateY(${ang.toFixed(2)}deg)`;
+    if (s !== shown) {
+      shown = s;
+      ring.style.transform = s;
+    }
+
+    const busy = on && (drag || goal !== null || vel !== 0 || spin || now < hold);
+    if (busy) requestAnimationFrame(tick);
+    else running = false;
+  }
+
+  // 6c. Turn by one card, from where it is heading.
+  const nudge = (d) => {
+    until = 0;
+    goal = (goal !== null ? goal : Math.round(ang / STEP) * STEP) + d * STEP;
+    wake();
+  };
+
+  reviews.querySelectorAll("[data-step]").forEach((b) =>
+    b.addEventListener("click", () => nudge(Number(b.dataset.step))));
+
+  stage.addEventListener("keydown", (e) => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!on || !d || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    nudge(d);
+  });
+
+  // 6d. Drag: a fling coasts, then settles. Hover and focus pause the drift.
+  const up = () => {
+    if (!drag) return;
+    drag = null;
+    wake();
+  };
+
+  stage.addEventListener("pointerdown", (e) => {
+    if (!on || e.button) return;
+    const gap = parseFloat(getComputedStyle(ring).getPropertyValue("--gap"));
+    drag = { x: e.clientX, t: e.timeStamp, k: STEP / (quotes[0].offsetWidth + gap) };
+    vel = 0;
+    until = 0;
+    goal = null;
+    stage.setPointerCapture(e.pointerId);
+    wake();
+  });
+
+  stage.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    if (!e.buttons) { up(); return; }
+    const d = -(e.clientX - drag.x) * drag.k;
+    const dt = Math.max(8, e.timeStamp - drag.t);
+    ang += d;
+    vel = vel * 0.5 + d / dt * 500;   // degrees a second, smoothed, for the coast
+    drag.x = e.clientX;
+    drag.t = e.timeStamp;
+    wake();
+  });
+
+  stage.addEventListener("pointerup", up);
+  stage.addEventListener("pointercancel", up);
+
+  stage.addEventListener("pointerenter", (e) => {
+    if (e.pointerType === "mouse") { hover = true; wake(); }
+  });
+
+  stage.addEventListener("pointerleave", () => { hover = false; wake(); });
+
+  stage.addEventListener("focus", () => { focus = true; wake(); });
+
+  stage.addEventListener("blur", () => { focus = false; wake(); });
+
+  // A sideways wheel (or Shift and wheel) turns it. An up and down wheel scrolls the page.
+  stage.addEventListener("wheel", (e) => {
+    const side = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+    if (!on || !side) return;
+    e.preventDefault();
+    until = 0;
+    goal = null;
+    vel = 0;
+    ang += side * 0.15;
+    hold = performance.now() + 160;   // settle once the wheel stops
+    wake();
+  }, { passive: false });
+
+  // 6e. It drifts for a while once 40% of it is in view.
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (seen && on) {
+      until = performance.now() + SPIN_FOR;
+      wake();
+    }
+  }, { threshold: 0.4 }).observe(stage);
+
+  wide.addEventListener("change", toggle);
+  toggle();
 }
