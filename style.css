@@ -8,7 +8,7 @@
      5. Why Wewerka Design: heading, his photo, text
      6. Project wheel (home page)
      7. See more work: the hatched band
-     8. Reviews: client quotes, on a turning ring
+     8. Reviews: client quotes, on a turning ring (swipe cards on phones)
      9. Round arrow buttons (the project wheel's)
     10. Footer
     11. Work page
@@ -375,6 +375,62 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 800; text-transform: up
 
 .ring-on .quote figcaption { margin-top: 0; padding-top: 20px; }
 
+/* Phones (700px and narrower, where the ring is off): swipe cards. One card fills most of the
+   width and the next peeks in from the right; the phone's own scrolling snaps each one into
+   place. site.js adds the dots under them. The cards run to the screen edges. */
+.dots { display: none; justify-content: center; margin-top: 12px; }
+
+.dots button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dots button::before {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 9px;
+  margin: auto;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+}
+
+.dots [aria-current]::before { background: var(--ink); }
+
+@media (max-width: 700px) {
+  .quotes {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    gap: 14px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  /* As on the ring: every card is as tall as the tallest, shorter quotes in the middle. */
+  .quote {
+    justify-content: center;
+    scroll-snap-align: start;
+    padding: 20px 20px 24px;
+    background: var(--card);
+    border: 1px solid var(--ink);
+  }
+
+  .quote blockquote::before { font-size: 6rem; }
+
+  .quote figcaption { margin-top: 0; padding-top: 20px; }
+
+  .dots { display: flex; }
+}
+
 
 /* 9. Round arrow buttons (the project wheel's) */
 
@@ -506,6 +562,8 @@ h2 { font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 800; text-transform: up
     border-bottom: 1px solid var(--ink);
   }
   .face div { gap: 4px; padding: 16px 18px 18px; }
+  /* "ADVERTISEMENTS" is one long word: shrink with the screen so it never pushes the page wide. */
+  .page-head h1 { font-size: min(2.6rem, 9vw); }
   .row { grid-template-columns: 2rem 1fr; }
   .thumbs { grid-column: 2; }
   .gallery { columns: 1; }

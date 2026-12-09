@@ -6,7 +6,7 @@
 //   3. Home page: the project wheel (parts 3a to 3e)
 //   4. Work page: one row per project
 //   5. Project page: header, gallery, previous and next
-//   6. Home page: the reviews, three quotes on a ring you can turn
+//   6. Home page: the reviews, three quotes on a ring you can turn (swipe cards on phones)
 
 
 // 1. Projects
@@ -409,4 +409,25 @@ if (stage) {
 
   wide.addEventListener("change", toggle);
   toggle();
+
+  // 6f. Phones: the quotes are swipe cards (style.css part 8). A dot for each quote shows which
+  // one is in front, and tapping a dot slides to that quote.
+  const dots = document.createElement("div");
+  dots.className = "dots";
+  dots.innerHTML = quotes.map((q, i) =>
+    `<button type="button" aria-label="Quote ${i + 1} of ${quotes.length}"></button>`).join("");
+  stage.after(dots);
+
+  const dotButtons = [...dots.children];
+  const slide = { behavior: still ? "auto" : "smooth", block: "nearest", inline: "start" };
+  dotButtons.forEach((b, i) => b.addEventListener("click", () => quotes[i].scrollIntoView(slide)));
+
+  const mark = () => {
+    const step = quotes[1].offsetLeft - quotes[0].offsetLeft;
+    const front = clamp(Math.round(ring.scrollLeft / step), 0, quotes.length - 1);
+    dotButtons.forEach((b, i) => b.toggleAttribute("aria-current", i === front));
+  };
+
+  ring.addEventListener("scroll", mark);
+  mark();
 }
